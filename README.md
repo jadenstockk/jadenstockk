@@ -2,7 +2,7 @@
   <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/profile-dark-mobile.svg" />
   <source media="(max-width: 600px)" srcset="assets/profile-light-mobile.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="assets/profile-dark.svg" />
-  <img src="assets/profile-light.svg" width="100%" alt="I build things for the web. Full-stack developer and student in South Africa. 2,460 commits on 455 days across 59 repositories since 2020: 7 public, 8 company and 44 private." />
+  <img src="assets/profile-light.svg" width="100%" alt="I build things for the web. Full-stack developer and student in South Africa. 2,463 commits on 455 days across 59 repositories since 2020: 7 public, 8 company and 44 private." />
 </picture>
 
 I'm a full-stack developer and student building South African software, and working on client projects for businesses. Let's connect!

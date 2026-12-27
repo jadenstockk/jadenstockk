@@ -1,51 +1,103 @@
 #!/usr/bin/env python3
-"""Redraws the profile images from every repository I can access.
+"""Redraws the profile images from every repository I work on.
 
-Run: python3 scripts/update.py   (needs git and a signed-in GitHub CLI)
+Runs daily in .github/workflows/stats.yml. To run it by hand, sign in to the
+GitHub CLI and use: python3 scripts/update.py
 
-Only totals end up in the images. Private repository names are never saved here.
+Action logs are public, so this only ever prints totals, never repository names.
 """
-import argparse
+import base64
 import collections
 import datetime as dt
+import json
 import math
+import os
 import pathlib
+import re
 import subprocess
+import sys
 import tempfile
+import urllib.error
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+README = ROOT / "README.md"
+# Each account's repository list, and the secret holding a read-only token for it
+SOURCES = {
+    "user/repos?affiliation=owner": "STATS_TOKEN",
+    "orgs/Puddle-South-Africa/repos?type=all": "STATS_TOKEN_PUDDLE",
+    "orgs/Ticket-Brew/repos?type=all": "STATS_TOKEN_TICKET_BREW",
+}
 NAMES = {"jaden stock", "jadenstockk"}
-OUT = pathlib.Path(__file__).resolve().parent.parent / "assets"
 THEMES = {
     "dark": dict(fg="#f0f6fc", muted="#9198a1", quiet="#3d444d", accent="#4493f8", mid="#1f4f8f"),
     "light": dict(fg="#1f2328", muted="#59636e", quiet="#d1d9e0", accent="#0969da", mid="#80b8f5"),
 }
 
 
-def run(*cmd):
-    return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
+def token_for(secret):
+    if os.environ.get("GITHUB_ACTIONS"):
+        return os.environ[secret]
+    return subprocess.run(["gh", "auth", "token"], check=True, capture_output=True, text=True).stdout.strip()
 
 
-def collect(cache):
-    jq = ".[] | [.full_name, .visibility, .owner.type] | @tsv"
-    url = "user/repos?per_page=100&affiliation=owner,collaborator,organization_member"
-    repos = [line.split("\t") for line in run("gh", "api", "--paginate", url, "--jq", jq).splitlines()]
+def list_repos(path, token):
+    repos, page = [], 1
+    while True:
+        request = urllib.request.Request(
+            f"https://api.github.com/{path}&per_page=100&page={page}",
+            headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+        )
+        with urllib.request.urlopen(request, timeout=30) as response:
+            batch = json.load(response)
+        repos += [(r["full_name"], r["visibility"], r["owner"]["type"], token) for r in batch]
+        if len(batch) < 100:
+            return repos
+        page += 1
 
-    def history(repo):
-        path = cache / repo[0].replace("/", "_")
-        if not path.exists():
-            # Commits only: no files are downloaded
-            run("git", "clone", "-q", "--bare", "--filter=tree:0", f"https://github.com/{repo[0]}.git", str(path))
-        return repo, run("git", "-C", str(path), "log", "--branches", "--format=%H|%aI|%an").splitlines()
 
-    commits, kinds = {}, collections.Counter()
-    with ThreadPoolExecutor(8) as pool:
-        for (_, visibility, owner), log in pool.map(history, repos):
-            mine = [line.split("|", 2) for line in log if line.split("|", 2)[2].lower() in NAMES]
+def history(index, repo, folder):
+    name, _, _, token = repo
+    path = str(folder / str(index))
+    login = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    env = os.environ | {
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
+        "GIT_CONFIG_VALUE_0": f"Authorization: Basic {login}",
+    }
+    # Commits only: no files are downloaded
+    for command in (
+        ["git", "clone", "-q", "--bare", "--filter=tree:0", f"https://github.com/{name}.git", path],
+        ["git", "-C", path, "log", "--branches", "--format=%aI|%an"],
+    ):
+        result = subprocess.run(command, capture_output=True, text=True, env=env, timeout=300)
+        if result.returncode:
+            raise RuntimeError("a repository could not be read")
+    return result.stdout.splitlines()
+
+
+def collect():
+    repos = []
+    for path, secret in SOURCES.items():
+        try:
+            found = list_repos(path, token_for(secret))
+        except urllib.error.HTTPError as error:
+            raise RuntimeError(f"GitHub rejected {secret} ({error.code}), so it may have expired") from None
+        if all(visibility == "public" for _, visibility, _, _ in found):
+            raise RuntimeError(f"{secret} cannot see any private repositories")
+        repos += found
+
+    commits, kinds = set(), collections.Counter()
+    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(8) as pool:
+        logs = pool.map(lambda item: history(*item, pathlib.Path(tmp)), enumerate(repos))
+        for (_, visibility, owner, _), log in zip(repos, logs):
+            mine = {stamp for stamp, author in (line.split("|", 1) for line in log) if author.lower() in NAMES}
             if mine:
                 kinds["public" if visibility == "public" else "company" if owner == "Organization" else "private"] += 1
             # Keyed by time, so copied or rewritten commits count once
-            commits.update({stamp: sha for sha, stamp, _ in mine})
+            commits |= mine
     return sorted(dt.date.fromisoformat(stamp[:10]) for stamp in commits), kinds
 
 
@@ -122,18 +174,30 @@ def draw(dates, kinds, theme, mobile):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cache", type=pathlib.Path, help="folder of existing clones to reuse")
-    args = parser.parse_args()
-    with tempfile.TemporaryDirectory() as tmp:
-        dates, kinds = collect(args.cache or pathlib.Path(tmp))
-    OUT.mkdir(exist_ok=True)
+    dates, kinds = collect()
+    summary = (
+        f"{len(dates):,} commits on {len(set(dates))} days across {sum(kinds.values())} repositories since "
+        f"{dates[0].year}: {kinds['public']} public, {kinds['company']} company and {kinds['private']} private."
+    )
+    readme = README.read_text()
+    pattern = r"([\d,]+) commits on .*? private\."
+    previous = int(re.search(pattern, readme)[1].replace(",", ""))
+    if len(dates) < previous * 0.9:
+        raise RuntimeError(f"commits fell from {previous:,} to {len(dates):,}, so nothing was changed")
+
+    README.write_text(re.sub(pattern, summary, readme, count=1))
     for theme in THEMES:
         for mobile in (False, True):
             name = f"profile-{theme}{'-mobile' if mobile else ''}.svg"
-            (OUT / name).write_text(draw(dates, kinds, theme, mobile))
-    print(f"{len(dates):,} commits, {len(set(dates))} days, {dict(kinds)}")
+            (ROOT / "assets" / name).write_text(draw(dates, kinds, theme, mobile))
+    print(summary)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except RuntimeError as error:
+        sys.exit(f"Stats not updated: {error}")
+    except Exception as error:
+        # Details could include private names, so only the type is shown
+        sys.exit(f"Stats not updated: {type(error).__name__}")

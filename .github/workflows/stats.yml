@@ -1,0 +1,43 @@
+name: Update stats
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # daily, 05:17 in South Africa
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stats
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      READY: ${{ secrets.STATS_TOKEN != '' && secrets.STATS_TOKEN_PUDDLE != '' && secrets.STATS_TOKEN_TICKET_BREW != '' }}
+    steps:
+      - name: Check the tokens are set
+        if: env.READY != 'true'
+        run: echo "::warning::Add STATS_TOKEN, STATS_TOKEN_PUDDLE and STATS_TOKEN_TICKET_BREW as repository secrets."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.READY == 'true'
+
+      - name: Redraw the images
+        if: env.READY == 'true'
+        env:
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+          STATS_TOKEN_PUDDLE: ${{ secrets.STATS_TOKEN_PUDDLE }}
+          STATS_TOKEN_TICKET_BREW: ${{ secrets.STATS_TOKEN_TICKET_BREW }}
+        run: python3 scripts/update.py
+
+      - name: Save any changes
+        if: env.READY == 'true'
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Update stats"
+          git push -q
