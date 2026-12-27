@@ -5,7 +5,9 @@
   <img src="assets/profile-light.svg" width="100%" alt="I build things for the web. Full-stack developer and student in South Africa. 2,460 commits on 455 days across 59 repositories since 2020: 7 public, 8 company and 44 private." />
 </picture>
 
-I'm a full-stack developer and student building South African software, and working on client projects for businesses. I constantly challenge myself with new projects and ventures to stay sharp and inspired. Unfortunately a lot of my work isn't public, so that waveform is every commit I've made since 2020.
+I'm a full-stack developer and student building South African software, and working on client projects for businesses. Let's connect!
+
+I constantly challenge myself with new projects and ventures to stay sharp and inspired. Unfortunately a lot of my work isn't public, so that waveform is every commit I've made since 2020.
 
 ### I'm currently working on...
 

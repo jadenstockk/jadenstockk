@@ -51,7 +51,7 @@ def collect(cache):
 
 def draw(dates, kinds, theme, mobile):
     c = THEMES[theme]
-    width, height = (400, 442) if mobile else (840, 356)
+    width, height = (400, 458) if mobile else (840, 372)
     step = 28 if mobile else 14
     start = dates[0]
     buckets = collections.Counter((d - start).days // step for d in dates)
@@ -116,7 +116,7 @@ def draw(dates, kinds, theme, mobile):
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
         'font-family="-apple-system,BlinkMacSystemFont,\'Segoe UI\',\'Noto Sans\',Helvetica,Arial,sans-serif">'
         "<style>.b{transform-box:fill-box;transform-origin:center;animation:g .6s cubic-bezier(.2,.8,.2,1) both}"
-        "@keyframes g{from{transform:scaleY(0)}}@media(prefers-reduced-motion:reduce){.b{animation:none}}</style>"
+        "@keyframes g{from{transform:scaleY(.35)}}@media(prefers-reduced-motion:reduce){.b{animation:none}}</style>"
         + "".join(out) + "</svg>\n"
     )
 
