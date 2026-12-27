@@ -1,7 +1,6 @@
 # I build things for the web
 
-I'm a full-stack developer building digital solutions, blending creativity with clean, user-friendly experiences to bring your ideas to life.  
-Let’s connect!
+I'm an experienced full-stack developer and student building South African software, and working on client projects for businesses.  Let’s connect!
 
 [Contact Me](mailto:jaden@jadenstock.com) • [Portfolio](https://jadenstock.com) • [LinkedIn](https://www.linkedin.com/in/jadenstock)
 
@@ -9,34 +8,33 @@ Let’s connect!
 
 ## About Me
 
-I'm a skilled **web developer** with 5+ years of experience working on websites and projects. Most of my experience surrounds designing and developing **web apps** for clients, helping them meet the goals of their business. I constantly challenge myself with new technologies and side projects to stay sharp and inspired. Unfortunately a lot of my work isn't public. I'm hoping to get the chance to work on more open-source projects in the coming years.
+Most of my experience surrounds designing and developing websites for client businesses (mostly e-commerce, finance, and coaching businesses). I constantly challenge myself with new projects and ventures to stay sharp and inspired. Unfortunately a lot of my work isn't public. I'm hoping to get the chance to work on more open-source projects in the coming years as well as show more of my private work (build in public).
 
 ---
 
 ## I'm currently working on...
 
 ### [Puddle](https://puddle.co.za)
-A South African e-commerce software ecosystem that makes digital commerce more accessible to South African store owners and developers.
+A South African software company that building an ecosystem of software that makes commerce and online operations more accessible to South African store owners and developers.
 
 ### [Ticket Brew (2026)](https://ticketbrew.co.za)
-A local South African event ticketing startup aimed at making selling events more accessible and affordable.
+A local South African event ticketing startup aimed at making selling events more beautiful.
 
-Alongside other client projects...
+_Alongside other client projects..._
 
 ---
 
 ## Skills
 
 ### Development
-- **Languages:** Javascript, Typescript, Java, Python
-- **Frontend:** Next.js, React, TailwindCSS, HTML & CSS
-- **Backend:** Node.js, Express.js, TRPC, Drizzle ORM
-- **Databases:** PostgreSQL, MongoDB
-- **My Tools:** Figma, VS Code, IntelliJ IDEA, Insomnia, GitHub & GitLab
+
+Most of my work is in my favourite stack, Nodejs / Typescript / Next.js (React) / Fastify / Postgres w/ Drizzle / TRPC. My startup I've been working on over the past 2 years, Puddle, has become a very advanced environment consisting of around 15+ services and has given me immense insight into maintaining and developing monorepos using Turborepo, as well as setting up independent staging environments and CI pipelines that optimise for both budget and performance.
+
+I also have experience working with Java, plain JavaScript, Python, and C from university, school, and other projects.
 
 ### Creative & Media
-- **Music:** Grade 7 Trinity Piano, Music Theory (school level), Production (Logic Pro X, Ableton Live)
-- **Video Editing:** Adobe Premiere Pro & After Effects, DaVinci Resolve
+
+I have very musical and creative blood which led me into software development in the first place. I enjoy video and music production a lot and have worked extensively in software such as Adobe Premiere Pro, After Effects, DaVinci Resolve, Abelton Live, and Logic. I reached a grade 7 level in piano as well as a grade 6 in music theory in high school which has been a big part of my life.
 
 ---
 
