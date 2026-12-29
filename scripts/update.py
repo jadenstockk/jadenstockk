@@ -103,21 +103,27 @@ def collect():
 
 def draw(dates, kinds, theme, mobile):
     c = THEMES[theme]
-    width, height = (400, 458) if mobile else (840, 372)
+    width, height = (400, 336) if mobile else (840, 278)
     step = 28 if mobile else 14
     start = dates[0]
     buckets = collections.Counter((d - start).days // step for d in dates)
     count = max(buckets) + 1
-    pitch, mid, amp = width / count, (150 if mobile else 142), (42 if mobile else 54)
+    pitch, mid, amp = width / count, (104 if mobile else 102), (28 if mobile else 34)
     peak = math.sqrt(max(buckets.values()))
     out = []
 
     def text(x, y, value, size, color, extra=""):
-        out.append(f'<text x="{x:g}" y="{y:g}" font-size="{size}" fill="{color}" {extra}>{value}</text>')
+        space = f" {extra}" if extra else ""
+        out.append(f'<text x="{x:g}" y="{y:g}" font-size="{size}" fill="{color}"{space}>{value}</text>')
 
     bold = 'font-weight="600" letter-spacing="-0.02em"'
-    text(0, 32, "I build things for the web.", 28 if mobile else 34, c["fg"], bold)
-    text(0, 58, "Full-stack developer and student in South Africa", 15 if mobile else 16, c["muted"])
+    text(0, 25, "I build things for the web.", 21 if mobile else 25, c["fg"], bold)
+    subtitle = (
+        "Full-stack developer &amp; CS student at Stellenbosch"
+        if mobile
+        else "Full-stack developer and Computer Science student at Stellenbosch University"
+    )
+    text(0, 46, subtitle, 13 if mobile else 14.5, c["muted"])
 
     for i in range(count):
         # Square root scale, so quiet years stay visible next to busy ones
@@ -125,12 +131,12 @@ def draw(dates, kinds, theme, mobile):
         year = (start + dt.timedelta(days=i * step)).year
         color = c["quiet"] if not buckets[i] else c["accent"] if year == dates[-1].year else c["mid"]
         out.append(
-            f'<rect class="b" style="animation-delay:{i / count * 1.1:.2f}s" x="{i * pitch:.2f}" y="{mid - half:.2f}" '
+            f'<rect class="b" style="animation-delay:{i / count * 0.9:.2f}s" x="{i * pitch:.2f}" y="{mid - half:.2f}" '
             f'width="{pitch * .58:.2f}" height="{half * 2:.2f}" rx="{pitch * .29:.2f}" fill="{color}"/>'
         )
-    axis = mid + amp + 22
+    axis = mid + amp + 19
     for year in range(start.year + 1, dates[-1].year + 1):
-        text((dt.date(year, 1, 1) - start).days / step * pitch, axis, year, 12, c["muted"])
+        text((dt.date(year, 1, 1) - start).days / step * pitch, axis, year, 11.5, c["muted"])
 
     total = sum(kinds.values())
     years = (dates[-1] - start).days // 365
@@ -140,35 +146,38 @@ def draw(dates, kinds, theme, mobile):
         (f"{total}", "repositories"),
         (f"{years}", "years of building"),
     ]
-    top = axis + 54
+    top = axis + 42
     for i, (number, label) in enumerate(stats):
-        x, y = ((i % 2) * 200, top + (i // 2) * 68) if mobile else (i * 210, top)
-        text(x, y, number, 30, c["fg"], bold)
-        text(x, y + 22, label, 14, c["muted"])
+        x, y = ((i % 2) * 200, top + (i // 2) * 56) if mobile else (i * 210, top)
+        text(x, y, number, 23, c["fg"], bold)
+        text(x, y + 18, label, 12.5, c["muted"])
 
     # One square per repository
-    y = top + (68 if mobile else 0) + 48
+    y = top + (56 if mobile else 0) + 38
     colors = {"public": c["accent"], "company": c["mid"], "private": c["quiet"]}
     order = [k for k in colors for _ in range(kinds[k])]
     per_row = math.ceil(total / 2) if mobile else total
-    gap = (width - 9.5) / (per_row - 1)
+    gap = (width - 8.5) / (per_row - 1)
     for i, kind in enumerate(order):
-        out.append(f'<rect x="{i % per_row * gap:.2f}" y="{y + i // per_row * 13.5:.2f}" '
-                   f'width="9.5" height="9.5" rx="2.5" fill="{colors[kind]}"/>')
-    y += math.ceil(total / per_row) * 13.5 + 17
+        out.append(
+            f'<rect x="{i % per_row * gap:.2f}" y="{y + i // per_row * 12:.2f}" '
+            f'width="8.5" height="8.5" rx="2.2" fill="{colors[kind]}"/>'
+        )
+    y += math.ceil(total / per_row) * 12 + 15
     x = 0
     for kind in colors:
         label = f"{kinds[kind]} {kind}"
-        out.append(f'<circle cx="{x + 4}" cy="{y - 4:.2f}" r="4" fill="{colors[kind]}"/>')
-        text(x + 14, y, label, 13, c["muted"])
-        x += 92 if mobile else 100
-    text(width, y, dates[-1].strftime("%b %Y"), 13, c["muted"], 'text-anchor="end"')
+        out.append(f'<circle cx="{x + 3.5}" cy="{y - 3.8:.2f}" r="3.5" fill="{colors[kind]}"/>')
+        text(x + 12, y, label, 12, c["muted"])
+        x += 88 if mobile else 96
+    text(width, y, dates[-1].strftime("%b %Y"), 12, c["muted"], 'text-anchor="end"')
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
         'font-family="-apple-system,BlinkMacSystemFont,\'Segoe UI\',\'Noto Sans\',Helvetica,Arial,sans-serif">'
-        "<style>.b{transform-box:fill-box;transform-origin:center;animation:g .6s cubic-bezier(.2,.8,.2,1) both}"
-        "@keyframes g{from{transform:scaleY(.35)}}@media(prefers-reduced-motion:reduce){.b{animation:none}}</style>"
+        "<style>@media(prefers-reduced-motion:no-preference){"
+        ".b{transform-box:fill-box;transform-origin:center;animation:g .6s cubic-bezier(.2,.8,.2,1) both}}"
+        "@keyframes g{from{transform:scaleY(.35)}}</style>"
         + "".join(out) + "</svg>\n"
     )
 
