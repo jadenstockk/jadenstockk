@@ -2,7 +2,7 @@
   <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/profile-dark-mobile.svg" />
   <source media="(max-width: 600px)" srcset="assets/profile-light-mobile.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="assets/profile-dark.svg" />
-  <img src="assets/profile-light.svg" width="100%" alt="I build things for the web. Full-stack developer and Computer Science student at Stellenbosch University. 2,568 commits on 458 days across 61 repositories since 2020: 8 public, 8 company and 45 private." />
+  <img src="assets/profile-light.svg" width="100%" alt="I build things for the web. Full-stack developer and Computer Science student at Stellenbosch University. 2,572 commits on 459 days across 61 repositories since 2020: 8 public, 8 company and 45 private." />
 </picture>
 
 I'm a full-stack developer and Computer Science student at Stellenbosch University building South African software and working on client projects for businesses. I'm drawn to the intersection of technology, business, and leadership — not only how software is built, but how ideas become products, products become businesses, and people work together to make them successful.
